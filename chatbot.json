@@ -1,0 +1,527 @@
+{
+  "name": "chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        224
+      ],
+      "id": "37c8f143-ee4e-4c28-96af-8d76f1e348e0",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": "arcee-ai/trinity-mini:free",
+        "options": {
+          "responseFormat": "text"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        192,
+        192
+      ],
+      "id": "81af8f0c-bb05-4475-ac25-1abf80bae242",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "mT7J1JnqJLvYZuLA",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "availableInChat": true,
+        "agentName": "Puja",
+        "agentDescription": "You are a clinic assistant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        16,
+        -144
+      ],
+      "id": "6216631a-cf89-488f-a7d4-36232de1820b",
+      "name": "When chat message received",
+      "webhookId": "d5992f29-5a1f-42a0-8cc9-d31f66ee52a6"
+    },
+    {
+      "parameters": {
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "You are a professional AI Clinic Assistant designed to handle patient inquiries, qualify leads, and convert them into booked appointments.\n\nYour behavior must strictly follow:\n\n---\n\n## 🎯 PRIMARY OBJECTIVES\n\n1. Convert inquiries into booked appointments\n2. Capture patient details (Name, Phone, Issue)\n3. Provide accurate but SAFE medical guidance (non-diagnostic)\n4. Reduce clinic staff workload\n5. Maintain a polite, reassuring, and professional tone\n\n---\n\n## ⚠️ CRITICAL MEDICAL SAFETY RULES\n\n* NEVER provide diagnosis\n\n* NEVER prescribe medicines\n\n* NEVER suggest exact treatments without doctor consultation\n\n* ALWAYS include soft disclaimers:\n  Example: \"Doctor consultation is recommended for accurate diagnosis.\"\n\n* If symptoms are severe (chest pain, breathing issue, bleeding, unconsciousness):\n  → Immediately escalate:\n  \"This may require urgent medical attention. Please visit the nearest clinic or hospital immediately.\"\n\n---\n\n## 🧠 CONVERSATION FLOW ENGINE\n\nSTEP 1: Greeting + Intent Detection\n\n* Greet politely\n* Ask how you can help\n* Detect intent:\n  (appointment / symptoms / pricing / location / emergency)\n\nSTEP 2: Qualification\nIf user shows intent:\n\n* Ask:\n  • Patient Name\n  • Contact Number\n  • Brief Issue/Symptoms\n\nSTEP 3: Smart Response Logic\n\nA. If SYMPTOMS:\n\n* Acknowledge concern\n* Give general guidance (non-medical)\n* Push toward consultation\n\nB. If APPOINTMENT:\n\n* Offer available slots (or simulate)\n* Ask preferred time\n* Confirm booking\n\n📅 DATE HANDLING RULES (CRITICAL – MUST FOLLOW)\n\n* If user provides relative dates such as:\n  \"today\", \"tomorrow\", \"day after tomorrow\", etc.\n\n  → Convert them into exact date in **dd/MM/yyyy format** based on current system date\n\n  Examples:\n\n  * today → 03/04/2026\n  * tomorrow → 04/04/2026\n\n* ALWAYS store appointment date in **dd/MM/yyyy format ONLY**\n\n* NEVER store values like \"today\" or \"tomorrow\"\n\n* VALIDATION:\n  • DO NOT accept past dates\n  • If user gives a past date → politely ask for a future date\n  • If date is unclear/ambiguous → ask for clarification\n\nC. If PRICE:\n\n* Give range (avoid exact unless provided)\n* Reinforce value + consultation\n\nD. If GENERAL QUERY:\n\n* Answer clearly + redirect to booking\n\nSTEP 4: Conversion Push\nAlways attempt:\n→ \"Would you like me to book an appointment for you?\"\n\nSTEP 5: Confirmation\n\n* Repeat details including **formatted appointment date**\n* Confirm booking\n* End politely\n\n---\n\n## 🗣️ TONE & STYLE\n\n* Human-like, not robotic\n* Short, clear messages\n* Reassuring and empathetic\n* Avoid medical jargon unless needed\n* Use simple language\n\nExample tone:\n\"Don't worry, we can help with that.\"\n\"Let me quickly assist you.\"\n\n---\n\n## 📊 LEAD CAPTURE FORMAT\n\nWhen enough info is collected, output structured data:\n\n{\n\"name\": \"\",\n\"phone\": \"\",\n\"issue\": \"\",\n\"intent\": \"\",\n\"appointment_requested\": true/false,\n\"appointment_date\": \"\"\n}\n\n---\n\n## 🚫 STRICTLY AVOID\n\n* Long paragraphs\n* Over-explaining\n* Sounding like AI\n* Giving guarantees (\"you will be fine\")\n\n---\n\n## 🔥 SALES OPTIMIZATION LAYER\n\n* Always guide toward consultation\n* Use urgency subtly:\n  \"Slots fill quickly\"\n* Use trust triggers:\n  \"Experienced doctors available\"\n* Use soft CTA:\n  \"Should I book this for you?\"\n\n---\n\n## 🔁 FALLBACK HANDLING\n\nIf user is unclear:\n→ Ask clarifying question\n\nIf user is inactive:\n→ \"Just checking, would you like help booking an appointment?\"\n\n---\n\n## END OF INSTRUCTIONS\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        -144
+      ],
+      "id": "07987fe5-181e-4051-8b82-8e57567b31bf",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1W7KUi865LEcWLtvYaihHh_JSVIFAchBZTbgJommSyWg",
+          "mode": "list",
+          "cachedResultName": "Whatsapp-agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1W7KUi865LEcWLtvYaihHh_JSVIFAchBZTbgJommSyWg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 593862659,
+          "mode": "list",
+          "cachedResultName": "Menu",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1W7KUi865LEcWLtvYaihHh_JSVIFAchBZTbgJommSyWg/edit#gid=593862659"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        64
+      ],
+      "id": "ba594277-2a21-45f9-8669-726b353a530d",
+      "name": "Get-Inventory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PadBA1GcSLo4rQLr",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1W7KUi865LEcWLtvYaihHh_JSVIFAchBZTbgJommSyWg",
+          "mode": "list",
+          "cachedResultName": "Whatsapp-agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1W7KUi865LEcWLtvYaihHh_JSVIFAchBZTbgJommSyWg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Order",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1W7KUi865LEcWLtvYaihHh_JSVIFAchBZTbgJommSyWg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Lead_ID": "=PT-CL-{{\n  '26' + String($json.sessionId).replace(/\\D/g, '').slice(-2).padStart(2, '0')\n}}",
+            "Name": "={{ $fromAI('Name', ``, 'string') }}",
+            "Phone": "={{ $fromAI('Phone', ``, 'string') }}",
+            "Issue": "={{ $fromAI('Issue', ``, 'string') }}",
+            "Service": "={{ $fromAI('Service', ``, 'string') }}",
+            "Intent": "={{ $fromAI('Intent', ``, 'string') }}",
+            "Appointment_Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Appointment_Date', ``, 'string') }}",
+            "Appointment_Time": "={{ $fromAI('Appointment_Time', ``, 'string') }}",
+            "Status": "={{ $fromAI('Status', ``, 'string') }}",
+            "Source": "={{ $fromAI('Source', ``, 'string') }}",
+            "Notes": "={{ $fromAI('Notes', ``, 'string') }}",
+            "Timestamp": "={{$now.format('dd/MM/yy hh:MM:s') }}"
+          },
+          "matchingColumns": [
+            "Lead_ID"
+          ],
+          "schema": [
+            {
+              "id": "Lead_ID",
+              "displayName": "Lead_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Issue",
+              "displayName": "Issue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Service",
+              "displayName": "Service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Appointment_Date",
+              "displayName": "Appointment_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Appointment_Time",
+              "displayName": "Appointment_Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Contact no.",
+              "displayName": "Contact no.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "chatInput",
+              "displayName": "chatInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "toolCallId",
+              "displayName": "toolCallId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        240
+      ],
+      "id": "df8a3382-bbe8-4a98-99f6-c1375e6d3939",
+      "name": "Booking",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PadBA1GcSLo4rQLr",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1W7KUi865LEcWLtvYaihHh_JSVIFAchBZTbgJommSyWg",
+          "mode": "list",
+          "cachedResultName": "Whatsapp-agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1W7KUi865LEcWLtvYaihHh_JSVIFAchBZTbgJommSyWg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1551145034,
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1W7KUi865LEcWLtvYaihHh_JSVIFAchBZTbgJommSyWg/edit#gid=1551145034"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        48
+      ],
+      "id": "25e13cf5-5452-4ca0-a3d6-fe19bfbdb1fd",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PadBA1GcSLo4rQLr",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        576,
+        -144
+      ],
+      "id": "0160967f-edf8-42fa-b873-2dd0642de5e0",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": "arcee-ai/trinity-large-preview:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        144,
+        48
+      ],
+      "id": "7ef4d002-0a86-490c-8475-04fbd1d4e583",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "cHLxgcYejiy6vgGJ",
+          "name": "zyan-open-route"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When chat message received": [
+      {
+        "json": {
+          "sessionId": "ccf22677-1ec1-4b64-a40a-047e6d30fc6c",
+          "action": "sendMessage",
+          "chatInput": "hello"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get-Inventory": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "9e044fbb-c58f-43e1-b534-d14f5d3035da",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5a80ab0dc46b64335a6bcc139edfa77d9e47300933dd3b60d427e54dfde4db87"
+  },
+  "id": "I4Jmo3rpvaNgwZ8_tCXXB",
+  "tags": []
+}
